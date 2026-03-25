@@ -149,63 +149,52 @@
       <div class="stat-row"><span>☠️ Ennemis</span><span class="stat-val" id="enemiesDisplay">0</span></div>
       <div class="stat-row"><span>🏆 Score</span><span class="stat-val" id="scoreDisplay">0</span></div>
     </div>
-
     <button class="tower-btn" id="btn-gear" onclick="selectTower('gear')">
       <div class="t-icon">⚙️</div>
       <div class="t-name">Tour Engrenage</div>
       <div class="t-cost">🪙 75 | DMG: 20</div>
       <div class="t-desc">Tir rapide, portée moyenne</div>
     </button>
-
     <button class="tower-btn" id="btn-paw" onclick="selectTower('paw')">
       <div class="t-icon">🐾</div>
       <div class="t-name">Tour Griffe</div>
       <div class="t-cost">🪙 100 | DMG: 40</div>
       <div class="t-desc">Dégâts élevés, lent</div>
     </button>
-
     <button class="tower-btn" id="btn-cannon" onclick="selectTower('cannon')">
       <div class="t-icon">💣</div>
       <div class="t-name">Cannonière</div>
       <div class="t-cost">🪙 150 | DMG: 80</div>
       <div class="t-desc">Explosion de zone !</div>
     </button>
-
     <button class="tower-btn" id="btn-freeze" onclick="selectTower('freeze')">
       <div class="t-icon">❄️</div>
       <div class="t-name">Tour Glace</div>
       <div class="t-cost">🪙 125 | SLOW</div>
       <div class="t-desc">Ralentit les ennemis</div>
     </button>
-
     <button class="tower-btn" id="btn-laser" onclick="selectTower('laser')">
       <div class="t-icon">🔴</div>
       <div class="t-name">Laser Paw</div>
       <div class="t-cost">🪙 200 | DMG: 60</div>
       <div class="t-desc">Perce plusieurs ennemis</div>
     </button>
-
     <button id="sellBtn" onclick="sellSelected()">🗑️ Vendre Tour (50%)</button>
     <button id="waveBtn" onclick="startWave()">▶ Lancer Vague 1</button>
   </div>
 </div>
-
 <div id="message">
   <h2 id="msgTitle">Game Over</h2>
   <p id="msgText">Les ennemis ont envahi la base!</p>
   <button onclick="restartGame()">🔄 Rejouer</button>
 </div>
 <div id="tooltip"></div>
-
 <script>
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-
-// ─── CONFIG ───────────────────────────────────────────────────────────────────
 const CELL = 40;
 const COLS = 16, ROWS = 12;
 const W = COLS * CELL, H = ROWS * CELL;
-
 const TOWER_TYPES = {
   gear:   { name:'Engrenage', icon:'⚙️',  cost:75,  dmg:20, range:3.5, rate:60,  color:'#f0a500', radius:0,   slow:0   },
   paw:    { name:'Griffe',    icon:'🐾',  cost:100, dmg:40, range:3,   rate:120, color:'#e74c3c', radius:0,   slow:0   },
@@ -213,16 +202,13 @@ const TOWER_TYPES = {
   freeze: { name:'Glace',     icon:'❄️',  cost:125, dmg:5,  range:3.5, rate:90,  color:'#3498db', radius:1.2, slow:0.4 },
   laser:  { name:'Laser Paw', icon:'🔴',  cost:200, dmg:60, range:5,   rate:45,  color:'#e74c3c', radius:0,   slow:0, pierce:true },
 };
-
 const ENEMY_TYPES = {
-  runner: { name:'Runner',    hp:80,  speed:1.8, reward:10, color:'#2ecc71', size:10, armor:0 },
-  tank:   { name:'Tank',      hp:300, speed:0.8, reward:25, color:'#e67e22', size:14, armor:5 },
-  swift:  { name:'Swift',     hp:50,  speed:3.0, reward:15, color:'#9b59b6', size:8,  armor:0 },
-  boss:   { name:'Boss',      hp:1000,speed:0.6, reward:100,color:'#e74c3c', size:18, armor:15 },
-  ghost:  { name:'Ghost',     hp:120, speed:1.5, reward:20, color:'#7f8c8d', size:11, armor:0, ghostly:true },
+  runner: { name:'Runner', hp:80,  speed:1.8, reward:10, color:'#2ecc71', size:10, armor:0 },
+  tank:   { name:'Tank',   hp:300, speed:0.8, reward:25, color:'#e67e22', size:14, armor:5 },
+  swift:  { name:'Swift',  hp:50,  speed:3.0, reward:15, color:'#9b59b6', size:8,  armor:0 },
+  boss:   { name:'Boss',   hp:1000,speed:0.6, reward:100,color:'#e74c3c', size:18, armor:15 },
+  ghost:  { name:'Ghost',  hp:120, speed:1.5, reward:20, color:'#7f8c8d', size:11, armor:0, ghostly:true },
 };
-
-// ─── PATH GENERATION ─────────────────────────────────────────────────────────
 const pathCells = [
   [0,3],[1,3],[2,3],[3,3],[4,3],[4,4],[4,5],[4,6],[5,6],[6,6],[7,6],
   [7,5],[7,4],[7,3],[8,3],[9,3],[10,3],[10,4],[10,5],[10,6],[10,7],
@@ -231,10 +217,7 @@ const pathCells = [
 ];
 const pathSet = new Set(pathCells.map(([c,r])=>`${c},${r}`));
 function isPath(c,r){ return pathSet.has(`${c},${r}`); }
-
 function cellCenter(c,r){ return { x: c*CELL+CELL/2, y: r*CELL+CELL/2 }; }
-
-// ─── STATE ────────────────────────────────────────────────────────────────────
 let state = {};
 function initState(){
   state = {
@@ -243,12 +226,9 @@ function initState(){
     spawnTimer: 0, spawnQueue: [],
     towers: [], enemies: [], projectiles: [], particles: [],
     selectedType: null, selectedTower: null,
-    gameOver: false, victory: false,
-    animFrame: 0,
+    gameOver: false, victory: false, animFrame: 0,
   };
 }
-
-// ─── TOWER ────────────────────────────────────────────────────────────────────
 function placeTower(col, row){
   if(isPath(col,row)) return;
   if(col<0||row<0||col>=COLS||row>=ROWS) return;
@@ -260,7 +240,6 @@ function placeTower(col, row){
   state.gold -= def.cost;
   state.towers.push({ col, row, type, cooldown:0, level:1, totalKills:0, def });
 }
-
 function sellSelected(){
   if(!state.selectedTower) return;
   const t = state.selectedTower;
@@ -268,10 +247,8 @@ function sellSelected(){
   state.gold += refund;
   state.towers = state.towers.filter(x=>x!==t);
   state.selectedTower = null;
-  showFloating(`+${refund}🪙`, t.col*CELL+20, t.row*CELL, '#2ecc71');
+  showFloating(`+${refund}🪙`, t.col*CELL+20, t.col*CELL, '#2ecc71');
 }
-
-// ─── ENEMY SPAWNING ───────────────────────────────────────────────────────────
 function buildSpawnQueue(wave){
   const q = [];
   const waveMulti = 1 + (wave-1)*0.15;
@@ -290,26 +267,20 @@ function buildSpawnQueue(wave){
   }
   return q;
 }
-
 function repeat(q, type, count, multi){
   for(let i=0;i<count;i++) q.push({type, multi});
 }
-
 function spawnEnemy(type, multi){
   const def = ENEMY_TYPES[type];
   const start = cellCenter(pathCells[0][0], pathCells[0][1]);
   state.enemies.push({
-    type, pathIndex:0,
-    x: start.x, y: start.y,
+    type, pathIndex:0, x: start.x, y: start.y,
     hp: def.hp * multi, maxHp: def.hp * multi,
     speed: def.speed, reward: def.reward,
     color: def.color, size: def.size, armor: def.armor,
-    ghostly: def.ghostly||false,
-    slowTimer: 0, id: Math.random()
+    ghostly: def.ghostly||false, slowTimer: 0, id: Math.random()
   });
 }
-
-// ─── WAVE ─────────────────────────────────────────────────────────────────────
 function startWave(){
   if(state.waveActive || state.gameOver) return;
   state.wave++;
@@ -319,22 +290,15 @@ function startWave(){
   state.spawnTimer = 0;
   state.waveActive = true;
 }
-
-// ─── PROJECTILE / SHOOT ───────────────────────────────────────────────────────
 function towerShoot(tower, enemy){
   const def = tower.def;
   const from = cellCenter(tower.col, tower.row);
   state.projectiles.push({
-    x: from.x, y: from.y,
-    tx: enemy.x, ty: enemy.y,
-    target: enemy,
-    speed: 6, type: tower.type,
-    dmg: def.dmg, radius: def.radius * CELL, slow: def.slow,
-    pierce: def.pierce||false, color: def.color,
+    x: from.x, y: from.y, tx: enemy.x, ty: enemy.y, target: enemy,
+    speed: 6, type: tower.type, dmg: def.dmg, radius: def.radius * CELL,
+    slow: def.slow, pierce: def.pierce||false, color: def.color,
   });
 }
-
-// ─── PARTICLES ────────────────────────────────────────────────────────────────
 function spawnParticles(x, y, color, count=8){
   for(let i=0;i<count;i++){
     const angle = (Math.PI*2/count)*i + Math.random()*0.5;
@@ -342,17 +306,12 @@ function spawnParticles(x, y, color, count=8){
     state.particles.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, life:30, color });
   }
 }
-
 function showFloating(text, x, y, color){
   state.particles.push({ floating:true, text, x, y, vy:-1.2, life:50, color });
 }
-
-// ─── MAIN UPDATE ──────────────────────────────────────────────────────────────
 function update(){
   if(state.gameOver) return;
   state.animFrame++;
-
-  // Spawn
   if(state.waveActive && state.spawnQueue.length > 0){
     state.spawnTimer++;
     if(state.spawnTimer >= 45){
@@ -361,13 +320,10 @@ function update(){
       spawnEnemy(type, multi);
     }
   }
-
-  // Move enemies
   for(let i=state.enemies.length-1;i>=0;i--){
     const e = state.enemies[i];
     if(e.slowTimer>0) e.slowTimer--;
     const spd = e.slowTimer>0 ? e.speed*0.4 : e.speed;
-
     const nextIdx = e.pathIndex+1;
     if(nextIdx >= pathCells.length){
       state.lives--;
@@ -379,16 +335,9 @@ function update(){
     const target = cellCenter(pathCells[nextIdx][0], pathCells[nextIdx][1]);
     const dx = target.x - e.x, dy = target.y - e.y;
     const dist = Math.sqrt(dx*dx+dy*dy);
-    if(dist < spd){
-      e.x = target.x; e.y = target.y;
-      e.pathIndex = nextIdx;
-    } else {
-      e.x += dx/dist*spd;
-      e.y += dy/dist*spd;
-    }
+    if(dist < spd){ e.x = target.x; e.y = target.y; e.pathIndex = nextIdx; }
+    else { e.x += dx/dist*spd; e.y += dy/dist*spd; }
   }
-
-  // Tower attack
   for(const tower of state.towers){
     if(tower.cooldown>0){ tower.cooldown--; continue; }
     const def = tower.def;
@@ -396,73 +345,48 @@ function update(){
     const tc = cellCenter(tower.col, tower.row);
     let best = null, bestDist = Infinity;
     for(const e of state.enemies){
-      if(tower.type!=='freeze' && e.ghostly) continue; // freeze can hit ghosts
+      if(tower.type!=='freeze' && e.ghostly) continue;
       const dx=e.x-tc.x, dy=e.y-tc.y;
       const d=Math.sqrt(dx*dx+dy*dy);
       if(d<=rangePixels && d<bestDist){ bestDist=d; best=e; }
     }
     if(best){ towerShoot(tower, best); tower.cooldown=def.rate; }
   }
-
-  // Move projectiles
   for(let i=state.projectiles.length-1;i>=0;i--){
     const p = state.projectiles[i];
-    // track target
-    if(p.target && p.target.hp>0){
-      p.tx=p.target.x; p.ty=p.target.y;
-    }
+    if(p.target && p.target.hp>0){ p.tx=p.target.x; p.ty=p.target.y; }
     const dx=p.tx-p.x, dy=p.ty-p.y;
     const dist=Math.sqrt(dx*dx+dy*dy);
     if(dist < p.speed+4){
-      // hit
       if(p.radius>0){
-        // AoE
         for(const e of state.enemies){
           const ex=e.x-p.x, ey=e.y-p.y;
-          if(Math.sqrt(ex*ex+ey*ey)<=p.radius){
-            applyDmg(e, p.dmg, p.slow);
-          }
+          if(Math.sqrt(ex*ex+ey*ey)<=p.radius) applyDmg(e, p.dmg, p.slow);
         }
         spawnParticles(p.x, p.y, p.color, 16);
       } else if(p.pierce){
-        // pierce along line
         for(const e of state.enemies){
           const ex2=e.x-p.x, ey2=e.y-p.y;
-          if(Math.sqrt(ex2*ex2+ey2*ey2)<=CELL*1.2){
-            applyDmg(e, p.dmg, p.slow);
-          }
+          if(Math.sqrt(ex2*ex2+ey2*ey2)<=CELL*1.2) applyDmg(e, p.dmg, p.slow);
         }
-      } else {
-        if(p.target) applyDmg(p.target, p.dmg, p.slow);
-      }
+      } else { if(p.target) applyDmg(p.target, p.dmg, p.slow); }
       state.projectiles.splice(i,1);
-    } else {
-      p.x+=dx/dist*p.speed;
-      p.y+=dy/dist*p.speed;
-    }
+    } else { p.x+=dx/dist*p.speed; p.y+=dy/dist*p.speed; }
   }
-
-  // Remove dead enemies
   for(let i=state.enemies.length-1;i>=0;i--){
     if(state.enemies[i].hp<=0){
       const e=state.enemies[i];
-      state.gold+=e.reward;
-      state.score+=e.reward*10;
+      state.gold+=e.reward; state.score+=e.reward*10;
       spawnParticles(e.x,e.y,e.color);
       state.enemies.splice(i,1);
     }
   }
-
-  // Update particles
   for(let i=state.particles.length-1;i>=0;i--){
-    const p=state.particles[i];
-    p.life--;
+    const p=state.particles[i]; p.life--;
     if(p.floating){ p.y+=p.vy; }
     else { p.x+=p.vx; p.y+=p.vy; p.vy+=0.1; }
     if(p.life<=0) state.particles.splice(i,1);
   }
-
-  // Wave end check
   if(state.waveActive && state.spawnQueue.length===0 && state.enemies.length===0){
     state.waveActive=false;
     state.gold+=30+state.wave*10;
@@ -472,248 +396,124 @@ function update(){
     btn.disabled=false;
     btn.textContent=`▶ Lancer Vague ${state.wave+1}`;
   }
-
   updateUI();
 }
-
 function applyDmg(e, dmg, slow){
   const actual=Math.max(1, dmg - e.armor);
   e.hp-=actual;
   if(slow>0) e.slowTimer=120;
 }
-
-// ─── DRAW ─────────────────────────────────────────────────────────────────────
 function draw(){
   ctx.clearRect(0,0,W,H);
-
-  // Background grid
-  ctx.fillStyle='#0f1923';
-  ctx.fillRect(0,0,W,H);
-
-  // Grid lines
-  ctx.strokeStyle='#1e2d40';
-  ctx.lineWidth=0.5;
+  ctx.fillStyle='#0f1923'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#1e2d40'; ctx.lineWidth=0.5;
   for(let c=0;c<=COLS;c++){ ctx.beginPath(); ctx.moveTo(c*CELL,0); ctx.lineTo(c*CELL,H); ctx.stroke(); }
   for(let r=0;r<=ROWS;r++){ ctx.beginPath(); ctx.moveTo(0,r*CELL); ctx.lineTo(W,r*CELL); ctx.stroke(); }
-
-  // Path
   for(const [c,r] of pathCells){
     const grad=ctx.createLinearGradient(c*CELL,r*CELL,(c+1)*CELL,(r+1)*CELL);
-    grad.addColorStop(0,'#2c3e50');
-    grad.addColorStop(1,'#34495e');
+    grad.addColorStop(0,'#2c3e50'); grad.addColorStop(1,'#34495e');
     ctx.fillStyle=grad;
     ctx.fillRect(c*CELL+1,r*CELL+1,CELL-2,CELL-2);
-    // Path texture dots
-    ctx.fillStyle='#3d566e33';
-    ctx.beginPath();
-    ctx.arc(c*CELL+CELL/2,r*CELL+CELL/2,4,0,Math.PI*2);
-    ctx.fill();
   }
-
-  // Start/End markers
   const startPt=cellCenter(pathCells[0][0],pathCells[0][1]);
   const endPt=cellCenter(pathCells[pathCells.length-1][0],pathCells[pathCells.length-1][1]);
-  ctx.fillStyle='#2ecc7188';
-  ctx.fillRect(pathCells[0][0]*CELL,pathCells[0][1]*CELL,CELL,CELL);
-  ctx.fillStyle='#e74c3c88';
-  ctx.fillRect(pathCells[pathCells.length-1][0]*CELL,pathCells[pathCells.length-1][1]*CELL,CELL,CELL);
+  ctx.fillStyle='#2ecc7188'; ctx.fillRect(pathCells[0][0]*CELL,pathCells[0][1]*CELL,CELL,CELL);
+  ctx.fillStyle='#e74c3c88'; ctx.fillRect(pathCells[pathCells.length-1][0]*CELL,pathCells[pathCells.length-1][1]*CELL,CELL,CELL);
   ctx.font='18px serif'; ctx.textAlign='center';
-  ctx.fillText('🚩',startPt.x,startPt.y+6);
-  ctx.fillText('🏰',endPt.x,endPt.y+6);
-
-  // Tower placement preview
+  ctx.fillText('🚩',startPt.x,startPt.y+6); ctx.fillText('🏰',endPt.x,endPt.y+6);
   if(state.selectedType && state.hoverCol!==undefined && !isPath(state.hoverCol,state.hoverRow)){
     const def=TOWER_TYPES[state.selectedType];
     const cx=state.hoverCol*CELL+CELL/2, cy=state.hoverRow*CELL+CELL/2;
-    ctx.strokeStyle=def.color+'99';
-    ctx.lineWidth=1;
-    ctx.setLineDash([4,4]);
-    ctx.beginPath();
-    ctx.arc(cx,cy,def.range*CELL,0,Math.PI*2);
-    ctx.stroke();
+    ctx.strokeStyle=def.color+'99'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.arc(cx,cy,def.range*CELL,0,Math.PI*2); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle=def.color+'33';
-    ctx.fillRect(state.hoverCol*CELL,state.hoverRow*CELL,CELL,CELL);
+    ctx.fillStyle=def.color+'33'; ctx.fillRect(state.hoverCol*CELL,state.hoverRow*CELL,CELL,CELL);
   }
-
-  // Towers
   for(const tower of state.towers){
     const cx=tower.col*CELL+CELL/2, cy=tower.row*CELL+CELL/2;
     const def=tower.def;
-
-    // Glow
-    if(tower===state.selectedTower){
-      ctx.shadowColor=def.color;
-      ctx.shadowBlur=15;
-    }
-
-    // Base
-    ctx.fillStyle='#1a2a3a';
-    ctx.beginPath();
-    ctx.roundRect(tower.col*CELL+3,tower.row*CELL+3,CELL-6,CELL-6,6);
-    ctx.fill();
-
-    // Tower color ring
-    ctx.strokeStyle=def.color;
-    ctx.lineWidth=2;
-    ctx.beginPath();
-    ctx.roundRect(tower.col*CELL+3,tower.row*CELL+3,CELL-6,CELL-6,6);
-    ctx.stroke();
-
+    if(tower===state.selectedTower){ ctx.shadowColor=def.color; ctx.shadowBlur=15; }
+    ctx.fillStyle='#1a2a3a'; ctx.beginPath();
+    ctx.roundRect(tower.col*CELL+3,tower.row*CELL+3,CELL-6,CELL-6,6); ctx.fill();
+    ctx.strokeStyle=def.color; ctx.lineWidth=2; ctx.beginPath();
+    ctx.roundRect(tower.col*CELL+3,tower.row*CELL+3,CELL-6,CELL-6,6); ctx.stroke();
     ctx.shadowBlur=0;
-
-    // Gear animation for gear towers
     if(tower.type==='gear'){
-      ctx.save();
-      ctx.translate(cx,cy);
-      ctx.rotate(state.animFrame*0.03);
-      drawGear(ctx, 0, 0, 11, 6, '#f0a500');
-      ctx.restore();
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(state.animFrame*0.03);
+      drawGear(ctx, 0, 0, 11, 6, '#f0a500'); ctx.restore();
     } else {
-      ctx.font='18px serif';
-      ctx.textAlign='center';
-      ctx.textBaseline='middle';
+      ctx.font='18px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText(def.icon, cx, cy+1);
     }
-
-    // Range when selected
     if(tower===state.selectedTower){
-      ctx.strokeStyle=def.color+'66';
-      ctx.lineWidth=1;
-      ctx.setLineDash([5,5]);
-      ctx.beginPath();
-      ctx.arc(cx,cy,def.range*CELL,0,Math.PI*2);
-      ctx.stroke();
+      ctx.strokeStyle=def.color+'66'; ctx.lineWidth=1; ctx.setLineDash([5,5]);
+      ctx.beginPath(); ctx.arc(cx,cy,def.range*CELL,0,Math.PI*2); ctx.stroke();
       ctx.setLineDash([]);
     }
   }
-
-  // Enemies
   for(const e of state.enemies){
-    const alpha = e.ghostly ? 0.6 : 1;
-    ctx.globalAlpha=alpha;
-
-    // Shadow
-    ctx.fillStyle='#00000066';
-    ctx.beginPath();
-    ctx.ellipse(e.x,e.y+e.size+2,e.size*0.8,e.size*0.3,0,0,Math.PI*2);
-    ctx.fill();
-
-    // Body
+    ctx.globalAlpha=e.ghostly?0.6:1;
+    ctx.fillStyle='#00000066'; ctx.beginPath();
+    ctx.ellipse(e.x,e.y+e.size+2,e.size*0.8,e.size*0.3,0,0,Math.PI*2); ctx.fill();
     const gradient=ctx.createRadialGradient(e.x-2,e.y-2,1,e.x,e.y,e.size);
-    gradient.addColorStop(0,'#ffffff44');
-    gradient.addColorStop(1,e.color);
-    ctx.fillStyle=gradient;
-    ctx.beginPath();
-    ctx.arc(e.x,e.y,e.size,0,Math.PI*2);
-    ctx.fill();
-
-    // Slow indicator
+    gradient.addColorStop(0,'#ffffff44'); gradient.addColorStop(1,e.color);
+    ctx.fillStyle=gradient; ctx.beginPath(); ctx.arc(e.x,e.y,e.size,0,Math.PI*2); ctx.fill();
     if(e.slowTimer>0){
-      ctx.strokeStyle='#3498db';
-      ctx.lineWidth=2;
-      ctx.beginPath();
-      ctx.arc(e.x,e.y,e.size+3,0,Math.PI*2);
-      ctx.stroke();
+      ctx.strokeStyle='#3498db'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(e.x,e.y,e.size+3,0,Math.PI*2); ctx.stroke();
     }
-
-    // HP bar
     const barW=e.size*2.5, barH=4;
     const bx=e.x-barW/2, by=e.y-e.size-8;
-    ctx.fillStyle='#333';
-    ctx.fillRect(bx,by,barW,barH);
+    ctx.fillStyle='#333'; ctx.fillRect(bx,by,barW,barH);
     const hpRatio=Math.max(0,e.hp/e.maxHp);
-    const hpColor=hpRatio>0.6?'#2ecc71':hpRatio>0.3?'#f39c12':'#e74c3c';
-    ctx.fillStyle=hpColor;
+    ctx.fillStyle=hpRatio>0.6?'#2ecc71':hpRatio>0.3?'#f39c12':'#e74c3c';
     ctx.fillRect(bx,by,barW*hpRatio,barH);
-
     ctx.globalAlpha=1;
   }
-
-  // Projectiles
   for(const p of state.projectiles){
     ctx.save();
     if(p.type==='laser'){
-      ctx.strokeStyle=p.color;
-      ctx.lineWidth=3;
-      ctx.shadowColor=p.color;
-      ctx.shadowBlur=8;
-      ctx.beginPath();
-      ctx.moveTo(p.x,p.y);
-      ctx.lineTo(p.tx,p.ty);
-      ctx.stroke();
+      ctx.strokeStyle=p.color; ctx.lineWidth=3; ctx.shadowColor=p.color; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.tx,p.ty); ctx.stroke();
     } else if(p.type==='cannon'){
-      ctx.fillStyle='#333';
-      ctx.shadowColor=p.color;
-      ctx.shadowBlur=10;
-      ctx.beginPath();
-      ctx.arc(p.x,p.y,6,0,Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle=p.color;
-      ctx.beginPath();
-      ctx.arc(p.x,p.y,4,0,Math.PI*2);
-      ctx.fill();
+      ctx.fillStyle='#333'; ctx.shadowColor=p.color; ctx.shadowBlur=10;
+      ctx.beginPath(); ctx.arc(p.x,p.y,6,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fill();
     } else {
-      ctx.fillStyle=p.color;
-      ctx.shadowColor=p.color;
-      ctx.shadowBlur=8;
-      ctx.beginPath();
-      ctx.arc(p.x,p.y,4,0,Math.PI*2);
-      ctx.fill();
+      ctx.fillStyle=p.color; ctx.shadowColor=p.color; ctx.shadowBlur=8;
+      ctx.beginPath(); ctx.arc(p.x,p.y,4,0,Math.PI*2); ctx.fill();
     }
     ctx.restore();
   }
-
-  // Particles
   for(const p of state.particles){
-    const t=p.life/50;
     if(p.floating){
-      ctx.globalAlpha=Math.min(1,p.life/20);
-      ctx.fillStyle=p.color;
-      ctx.font='bold 13px Segoe UI';
-      ctx.textAlign='center';
-      ctx.fillText(p.text,p.x,p.y);
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=Math.min(1,p.life/20); ctx.fillStyle=p.color;
+      ctx.font='bold 13px Segoe UI'; ctx.textAlign='center';
+      ctx.fillText(p.text,p.x,p.y); ctx.globalAlpha=1;
     } else {
-      ctx.globalAlpha=p.life/30;
-      ctx.fillStyle=p.color;
-      ctx.beginPath();
-      ctx.arc(p.x,p.y,3,0,Math.PI*2);
-      ctx.fill();
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=p.life/30; ctx.fillStyle=p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
     }
   }
-
-  // Wave progress bar
   if(state.waveActive){
     const total=state.waveEnemiesLeft;
     const remaining=state.spawnQueue.length+state.enemies.length;
     const prog=1-remaining/total;
-    ctx.fillStyle='#00000077';
-    ctx.fillRect(0,H-8,W,8);
-    ctx.fillStyle='#f0a500';
-    ctx.fillRect(0,H-8,W*prog,8);
+    ctx.fillStyle='#00000077'; ctx.fillRect(0,H-8,W,8);
+    ctx.fillStyle='#f0a500'; ctx.fillRect(0,H-8,W*prog,8);
   }
 }
-
 function drawGear(ctx, x, y, outerR, innerR, color){
-  const teeth=8;
-  ctx.fillStyle=color;
-  ctx.beginPath();
+  const teeth=8; ctx.fillStyle=color; ctx.beginPath();
   for(let i=0;i<teeth*2;i++){
     const angle=i*Math.PI/teeth;
     const r=i%2===0?outerR:innerR;
     if(i===0) ctx.moveTo(x+Math.cos(angle)*r, y+Math.sin(angle)*r);
     else ctx.lineTo(x+Math.cos(angle)*r, y+Math.sin(angle)*r);
   }
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle='#1a2a3a';
-  ctx.beginPath();
-  ctx.arc(x,y,innerR*0.5,0,Math.PI*2);
-  ctx.fill();
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#1a2a3a'; ctx.beginPath(); ctx.arc(x,y,innerR*0.5,0,Math.PI*2); ctx.fill();
 }
-
 function updateUI(){
   document.getElementById('livesDisplay').textContent=state.lives;
   document.getElementById('goldDisplay').textContent=state.gold;
@@ -721,92 +521,53 @@ function updateUI(){
   document.getElementById('enemiesDisplay').textContent=state.enemies.length;
   document.getElementById('scoreDisplay').textContent=state.score;
 }
-
 function endGame(win){
   state.gameOver=true;
-  const msg=document.getElementById('message');
   document.getElementById('msgTitle').textContent=win?'🏆 Victoire!':'💀 Game Over!';
   document.getElementById('msgText').textContent=win
     ?`Tu as défendu la base pendant 10 vagues! Score: ${state.score}`
     :`Les ennemis ont envahi la base à la vague ${state.wave}. Score: ${state.score}`;
-  msg.style.display='block';
+  document.getElementById('message').style.display='block';
 }
-
 function restartGame(){
   document.getElementById('message').style.display='none';
   document.getElementById('waveBtn').disabled=false;
   document.getElementById('waveBtn').textContent='▶ Lancer Vague 1';
-  for(const type in TOWER_TYPES){
-    const btn=document.getElementById(`btn-${type}`);
-    if(btn) btn.classList.remove('selected');
-  }
-  initState();
-  updateUI();
+  for(const type in TOWER_TYPES) document.getElementById(`btn-${type}`)?.classList.remove('selected');
+  initState(); updateUI();
 }
-
-// ─── INPUT ────────────────────────────────────────────────────────────────────
 function selectTower(type){
   if(state.selectedType===type){ state.selectedType=null; }
   else { state.selectedType=type; state.selectedTower=null; }
-  for(const t in TOWER_TYPES){
-    const btn=document.getElementById(`btn-${t}`);
-    if(btn) btn.classList.toggle('selected', t===state.selectedType);
-  }
+  for(const t in TOWER_TYPES)
+    document.getElementById(`btn-${t}`)?.classList.toggle('selected', t===state.selectedType);
 }
-
 canvas.addEventListener('click', e=>{
   const rect=canvas.getBoundingClientRect();
-  const mx=e.clientX-rect.left, my=e.clientY-rect.top;
-  const col=Math.floor(mx/CELL), row=Math.floor(my/CELL);
-  if(state.selectedType){
-    placeTower(col,row);
-  } else {
-    state.selectedTower=state.towers.find(t=>t.col===col&&t.row===row)||null;
-  }
+  const col=Math.floor((e.clientX-rect.left)/CELL), row=Math.floor((e.clientY-rect.top)/CELL);
+  if(state.selectedType){ placeTower(col,row); }
+  else { state.selectedTower=state.towers.find(t=>t.col===col&&t.row===row)||null; }
 });
-
 canvas.addEventListener('mousemove', e=>{
   const rect=canvas.getBoundingClientRect();
-  const mx=e.clientX-rect.left, my=e.clientY-rect.top;
-  state.hoverCol=Math.floor(mx/CELL);
-  state.hoverRow=Math.floor(my/CELL);
-
-  // Tooltip
+  state.hoverCol=Math.floor((e.clientX-rect.left)/CELL);
+  state.hoverRow=Math.floor((e.clientY-rect.top)/CELL);
   const tip=document.getElementById('tooltip');
   const tower=state.towers.find(t=>t.col===state.hoverCol&&t.row===state.hoverRow);
   if(tower && !state.selectedType){
     const def=tower.def;
     tip.innerHTML=`<b>${def.icon} ${def.name}</b><br>DMG: ${def.dmg} | Portée: ${def.range}<br>Vendre: ${Math.floor(def.cost*0.5)}🪙`;
-    tip.style.display='block';
-    tip.style.left=(e.clientX+12)+'px';
-    tip.style.top=(e.clientY-10)+'px';
-  } else {
-    tip.style.display='none';
-  }
+    tip.style.display='block'; tip.style.left=(e.clientX+12)+'px'; tip.style.top=(e.clientY-10)+'px';
+  } else { tip.style.display='none'; }
 });
-
-canvas.addEventListener('mouseleave',()=>{
-  state.hoverCol=undefined;
-  document.getElementById('tooltip').style.display='none';
-});
-
-// Keyboard shortcuts
+canvas.addEventListener('mouseleave',()=>{ state.hoverCol=undefined; document.getElementById('tooltip').style.display='none'; });
 document.addEventListener('keydown', e=>{
   const keys={g:'gear',p:'paw',c:'cannon',f:'freeze',l:'laser'};
   if(keys[e.key]){ selectTower(keys[e.key]); }
   if(e.key==='Escape'){ state.selectedType=null; state.selectedTower=null; for(const t in TOWER_TYPES) document.getElementById(`btn-${t}`)?.classList.remove('selected'); }
 });
-
-// ─── GAME LOOP ────────────────────────────────────────────────────────────────
-function loop(){
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-
-initState();
-updateUI();
-loop();
+function loop(){ update(); draw(); requestAnimationFrame(loop); }
+initState(); updateUI(); loop();
 </script>
 </body>
 </html>
